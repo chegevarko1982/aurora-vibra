@@ -1,20 +1,18 @@
 # Changelog
 
-## v5.1.0-rc3
+## v5.1.0
 
-Release candidate — not distributed through the in-app auto-updater; download it manually from
-the GitHub Releases page if you want to test it. Supersedes `v5.1.0-rc2`, adding the
-**Capture idle** button and two dependency security fixes; `v5.1.0-rc1` also had the
-unreadable-text bug below and shipped without the font license text.
-
-This release redraws the whole interface and adds an optional black-and-white mode for
-low-vision users. Effects, their calibration, telemetry and device output are unchanged.
+Interface release, the first stable one since v5.0.0. It redraws the whole interface, adds an
+optional black-and-white mode for low-vision users and a one-press idle capture, and fixes
+unreadable text with the Windows light theme. Effects, their calibration, telemetry and device
+output are unchanged; settings, profiles and custom effects carry over as they are.
 
 **New:**
 - **Redesigned interface.** Navigation moves to a sidebar with icons, the top bar carries the
   connection status, the current aircraft, both devices and the Stop button, and effects are
   listed as slim rows instead of cards. Text is set in IBM Plex, which covers Cyrillic; the
-  font files ship with the program under the SIL Open Font License.
+  fonts are embedded in the program under the SIL Open Font License, whose full text ships in
+  the archive as `OFL-IBM-Plex.txt`.
 - **Live Monitor shows what the motors actually do.** A panel on the right draws the output of
   the joystick and both throttle motors as three oscilloscope traces and lists the effects that
   are firing. The traces come from the values sent to the device, not from the effects'
@@ -36,26 +34,21 @@ low-vision users. Effects, their calibration, telemetry and device output are un
 - **Text was unreadable when Windows is in light mode.** The program took its text colours from
   the Windows light/dark setting while the effect cards are always drawn dark, so with light
   mode the labels on the cards came out dark grey on dark blue and showed up only when
-  selected with the mouse. This affected v5.0.0 and v5.1.0-rc1. The interface now stays dark
-  whatever Windows is set to; nothing changes for anyone already using dark mode.
+  selected with the mouse. This affected v5.0.0. The interface now stays dark whatever Windows
+  is set to; nothing changes for anyone already using dark mode.
 - **Settings could be lost if the program was killed while saving.** The settings file was
   overwritten in place, so a crash or power cut mid-write left it truncated and every profile
   and custom effect went with it. It is now written to a temporary file next to it and swapped
   in only once complete.
-- **Dependencies updated to close 16 published security advisories**, including `zip` 0.6 → 9
+- **Dependencies updated to close 18 published security advisories**, including `zip` 0.6 → 9
   (used to unpack downloaded updates), `rustls`, `rustls-webpki`, `webpki-roots`, `quinn-proto`,
-  `tokio` and `webbrowser`. Since rc2 two more were closed: `quinn-udp` 0.5.16
-  (RUSTSEC-2026-0538) and `url` 2.5.9 (RUSTSEC-2026-0592); `rustix` is also updated to 1.1.6.
-- **The release archive now includes the IBM Plex font license** as `OFL-IBM-Plex.txt`; the
-  fonts are embedded in the executable and their license requires the full text to travel
-  with it.
+  `quinn-udp`, `url`, `tokio` and `webbrowser`.
 
 **Note:**
 - The window now opens at 1120×720 and cannot be made narrower than 1000 points; below that
   the top bar and the editor overlapped. In black-and-white mode the window grows to about
   1400×900 with a minimum of about 1250×750, which leaves little room on a 1366×768 screen.
 - The window title bar is drawn by Windows and keeps its usual colour in black-and-white mode.
-- Not yet tried in flight on real hardware — that is what this candidate is for.
 
 ## v5.0.0
 
