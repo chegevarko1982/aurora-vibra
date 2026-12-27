@@ -102,6 +102,44 @@ const MSFS_ONLY: GameMask = GameMask {
     wt: false,
 };
 
+pub fn label_zh(id: SourceId) -> &'static str {
+    match id {
+        SourceId::FlightAirspeedKn => "表速（IAS）",
+        SourceId::FlightGroundSpeedKn => "地速",
+        SourceId::FlightBankDeg => "坡度角",
+        SourceId::FlightFlapsPct => "襟翼位置",
+        SourceId::FlightSlatsPct => "前缘缝翼位置",
+        SourceId::FlightSpoilersPct => "减速板位置",
+        SourceId::FlightGearHandle => "起落架手柄",
+        SourceId::FlightGearCompNose => "前起落架压缩",
+        SourceId::FlightGearCompLeft => "左主起落架压缩",
+        SourceId::FlightGearCompRight => "右主起落架压缩",
+        SourceId::FlightEng1N2Pct => "发动机1 N2",
+        SourceId::FlightEng2N2Pct => "发动机2 N2",
+        SourceId::FlightEng1Rpm => "发动机1转速",
+        SourceId::FlightEng2Rpm => "发动机2转速",
+        SourceId::FlightProp1Rpm => "螺旋桨1转速",
+        SourceId::FlightProp2Rpm => "螺旋桨2转速",
+        SourceId::FlightOnGround => "在地面",
+        SourceId::FlightStalled => "失速",
+        SourceId::FlightOverspeedWarning => "超速警告",
+        SourceId::FlightOverspeedBarberPoleKn => "红线速度",
+        SourceId::WtIasKmh => "表速（IAS）",
+        SourceId::WtSpeedKt => "速度",
+        SourceId::WtAltitudeFt => "高度",
+        SourceId::WtAoaDeg => "迎角",
+        SourceId::WtWxDegS => "横滚速率 Wx",
+        SourceId::WtRpm1 => "发动机1转速",
+        SourceId::WtPower1Hp => "发动机1功率",
+        SourceId::WtFlapsPct => "襟翼位置",
+        SourceId::WtGearPct => "起落架位置",
+        SourceId::WtWeapon1Firing => "武器1开火",
+        SourceId::WtWeapon2Firing => "武器2开火",
+        SourceId::WtInMission => "在战斗中",
+        SourceId::Lvar => "自定义变量（LVAR）",
+    }
+}
+
 pub const SOURCES: &[SourceDef] = &[
     SourceDef {
         id: SourceId::FlightAirspeedKn,

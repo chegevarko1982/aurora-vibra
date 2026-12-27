@@ -340,20 +340,34 @@ pub(crate) mod palette {
                 .font_data
                 .insert(name.to_owned(), Arc::new(FontData::from_static(bytes)));
         }
+        fonts.font_data.insert(
+            "cjk".to_owned(),
+            Arc::new(FontData::from_static(include_bytes!(
+                "../assets/fonts/NotoSansCJKsc-UI.otf"
+            ))),
+        );
 
-        let fallback = fonts
+        let mut fallback = fonts
             .families
             .get(&FontFamily::Proportional)
             .cloned()
             .unwrap_or_default();
+        fallback.insert(0, "cjk".to_owned());
+        let chinese = crate::i18n::get() == crate::i18n::Lang::Zh;
         for name in ["plex-medium", "plex-semibold"] {
-            let mut list = vec![name.to_owned()];
+            let mut list = if chinese {
+                vec!["cjk".to_owned(), name.to_owned()]
+            } else {
+                vec![name.to_owned()]
+            };
             list.extend(fallback.iter().cloned());
             fonts.families.insert(FontFamily::Name(name.into()), list);
         }
         // В чёрно-белом режиме основной текст плотнее: тонкие штрихи при слабом
         // зрении расплываются первыми.
-        let body = if high_contrast {
+        let body = if chinese {
+            "cjk"
+        } else if high_contrast {
             "plex-medium"
         } else {
             "plex-regular"
@@ -362,7 +376,13 @@ pub(crate) mod palette {
             list.insert(0, body.to_owned());
         }
         if let Some(list) = fonts.families.get_mut(&FontFamily::Monospace) {
-            list.insert(0, "plex-mono".to_owned());
+            if chinese {
+                list.insert(0, "cjk".to_owned());
+                list.insert(1, "plex-mono".to_owned());
+            } else {
+                list.insert(0, "plex-mono".to_owned());
+                list.insert(1, "cjk".to_owned());
+            }
         }
         ctx.set_fonts(fonts);
     }
@@ -1380,7 +1400,7 @@ impl UiState {
         right: impl FnOnce(&mut egui::Ui, bool),
     ) -> bool {
         let mut toggled = false;
-        let name_width = if i18n::get() == Lang::Ru {
+        let name_width = if matches!(i18n::get(), Lang::Ru | Lang::Zh) {
             190.0
         } else {
             150.0
@@ -1885,7 +1905,7 @@ impl eframe::App for UiState {
                 };
                 // Название сужается первым: справа от него кнопки и Stop, которым
                 // нельзя наезжать друг на друга, а полное имя есть в подсказке.
-                let reserved = if self.lang == Lang::Ru { 590.0 } else { 520.0 };
+                let reserved = if matches!(self.lang, Lang::Ru | Lang::Zh) { 590.0 } else { 520.0 };
                 let aircraft_width = (ui.available_width() - reserved).clamp(90.0, 170.0);
                 ui.allocate_ui(
                     Vec2::new(aircraft_width, ui.spacing().interact_size.y),
@@ -2141,10 +2161,13 @@ impl eframe::App for UiState {
                         }
                     });
 
+                    let zh_btn = ui.add(egui::Button::new("中").selected(self.lang == Lang::Zh));
                     let ru_btn = ui.add(egui::Button::new("RU").selected(self.lang == Lang::Ru));
                     let en_btn = ui.add(egui::Button::new("EN").selected(self.lang == Lang::En));
 
-                    let new_lang = if en_btn.clicked() {
+                    let new_lang = if zh_btn.clicked() {
+                        Some(Lang::Zh)
+                    } else if en_btn.clicked() {
                         Some(Lang::En)
                     } else if ru_btn.clicked() {
                         Some(Lang::Ru)
@@ -2224,7 +2247,7 @@ impl eframe::App for UiState {
                 // поэтому навигация всё же рисуется (не прячется целиком, как
                 // было раньше), просто с единственным включённым пунктом.
                 // Live Monitor по-прежнему скрыт: показывать в нём нечего же.
-                let nav_panel_width = if self.lang == Lang::Ru { 206.0 } else { 188.0 };
+                let nav_panel_width = if matches!(self.lang, Lang::Ru | Lang::Zh) { 206.0 } else { 188.0 };
                 egui::Panel::left("nav_panel")
                     .resizable(false)
                     .exact_size(nav_panel_width)
@@ -2453,7 +2476,7 @@ impl eframe::App for UiState {
                         rows.push((e.name.as_str(), e.enabled, active, None, false));
                     }
                 }
-                let nav_panel_width = if self.lang == Lang::Ru { 206.0 } else { 188.0 };
+                let nav_panel_width = if matches!(self.lang, Lang::Ru | Lang::Zh) { 206.0 } else { 188.0 };
                 egui::Panel::left("nav_panel")
                     .resizable(false)
                     .exact_size(nav_panel_width)
@@ -2544,7 +2567,7 @@ impl eframe::App for UiState {
                 // 160/220px (EN/RU) с именем + реальным %, никакого режима "просто точки".
                 let live_monitor_width = if self.monitor_collapsed {
                     24.0
-                } else if self.lang == Lang::Ru {
+                } else if matches!(self.lang, Lang::Ru | Lang::Zh) {
                     270.0
                 } else {
                     250.0
