@@ -14,6 +14,7 @@ pub enum Lang {
     #[default]
     En,
     Ru,
+    Zh,
 }
 
 impl Lang {
@@ -21,6 +22,7 @@ impl Lang {
         match self {
             Lang::En => &EN,
             Lang::Ru => &RU,
+            Lang::Zh => &ZH,
         }
     }
 
@@ -28,15 +30,17 @@ impl Lang {
         match self {
             Lang::En => "EN",
             Lang::Ru => "RU",
+            Lang::Zh => "中",
         }
     }
 }
 
-static CURRENT_LANG: AtomicU8 = AtomicU8::new(0); // 0 = En, 1 = Ru
+static CURRENT_LANG: AtomicU8 = AtomicU8::new(0); // 0 = En, 1 = Ru, 2 = Zh
 
 pub fn get() -> Lang {
     match CURRENT_LANG.load(Ordering::Relaxed) {
         1 => Lang::Ru,
+        2 => Lang::Zh,
         _ => Lang::En,
     }
 }
@@ -45,6 +49,7 @@ pub fn set(lang: Lang) {
     let v = match lang {
         Lang::En => 0,
         Lang::Ru => 1,
+        Lang::Zh => 2,
     };
     CURRENT_LANG.store(v, Ordering::Relaxed);
 }
@@ -1339,6 +1344,7 @@ pub fn upd_body_up_to_date(lang: Lang, version: &str) -> String {
     match lang {
         Lang::En => format!("You are running the latest version ({}).", version),
         Lang::Ru => format!("Вы используете последнюю версию ({}).", version),
+        Lang::Zh => format!("当前已是最新版本（{}）。", version),
     }
 }
 
@@ -1352,6 +1358,10 @@ pub fn upd_body_update_available(lang: Lang, current: &str, latest: &str, name: 
             "Доступна новая версия.\n\nТекущая: {}\nПоследняя: {}\n\nРелиз: {}\n\nУстановить сейчас? Приложение перезапустится.",
             current, latest, name
         ),
+        Lang::Zh => format!(
+            "发现新版本。\n\n当前版本：{}\n最新版本：{}\n\n发布版本：{}\n\n是否现在安装？程序将自动重启。",
+            current, latest, name
+        ),
     }
 }
 
@@ -1359,6 +1369,7 @@ pub fn lbl_disabled_count(lang: Lang, n: usize) -> String {
     match lang {
         Lang::En => format!("+{n} disabled"),
         Lang::Ru => format!("+{n} выключено"),
+        Lang::Zh => format!("另有 {n} 项已关闭"),
     }
 }
 
@@ -1366,5 +1377,27 @@ pub fn upd_body_launch_failed(lang: Lang, path: &str) -> String {
     match lang {
         Lang::En => format!("Could not start:\n{}", path),
         Lang::Ru => format!("Не удалось запустить:\n{}", path),
+        Lang::Zh => format!("无法启动：\n{}", path),
+    }
+}
+
+include!("i18n_zh.rs");
+
+#[cfg(test)]
+mod localization_tests {
+    use super::*;
+
+    #[test]
+    fn simplified_chinese_strings_are_available() {
+        let strings = Lang::Zh.strings();
+        assert_eq!(strings.nav_wt, "战争雷霆");
+        assert_eq!(strings.name_wt_stall, "失速抖振");
+        assert_eq!(strings.nav_effects, "效果编辑器");
+        assert_eq!(Lang::Zh.label(), "中");
+    }
+
+    #[test]
+    fn default_language_remains_english() {
+        assert_eq!(Lang::default(), Lang::En);
     }
 }

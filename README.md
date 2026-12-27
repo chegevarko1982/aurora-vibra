@@ -156,7 +156,7 @@ test one.
   preset applied — the same named-profile system works across all three simulators.
 - **Modern GUI (egui):** lightweight, responsive interface with fine-grained sliders,
   per-aircraft profiles, a collapsible Live Monitor, tray integration with
-  "close to tray", a single-instance guard, and an English/Russian language switch.
+  "close to tray", a single-instance guard, and an English/Russian/Simplified Chinese language switch.
 
 ### 7. 🛠️ Build your own effects (Effect Editor)
 - **An effect from scratch, with the mouse:** pick a telemetry source, set when it fires

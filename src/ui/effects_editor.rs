@@ -2613,6 +2613,7 @@ fn source_label(def: &SourceDef, lang: Lang) -> String {
     let name = match lang {
         Lang::En => def.label_en,
         Lang::Ru => def.label_ru,
+        Lang::Zh => sources::label_zh(def.id),
     };
     if def.unit.is_empty() {
         name.to_string()
@@ -2804,6 +2805,7 @@ mod tests {
         let def = sources::def(SourceId::FlightAirspeedKn);
         assert!(source_label(def, Lang::En).contains("kn"));
         assert!(source_label(def, Lang::Ru).contains("kn"));
+        assert!(source_label(def, Lang::Zh).contains("表速"));
         assert_ne!(source_label(def, Lang::En), source_label(def, Lang::Ru));
     }
 
